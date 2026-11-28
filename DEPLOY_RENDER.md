@@ -8,6 +8,8 @@
 
 No uses el MySQL de `localhost`: Render no puede conectarse a tu computadora. El proveedor externo debe permitir conexiones desde Render y, si ofrece TLS, debes configurarlo con su certificado CA.
 
+Para TiDB Cloud Starter/Essential, usa los datos de conexión del panel de TiDB y activa TLS. Estos clústeres requieren TLS en conexiones públicas y usan certificados de Let's Encrypt. Descarga el certificado raíz ISRG Root X1, súbelo a Render como secret file y configura `NOTVENCE_DB_SSL_CA` con la ruta del archivo.
+
 ## Antes de publicar
 
 Hay credenciales OAuth versionadas en Git. Revoca el cliente OAuth y el consentimiento/token anterior desde Google Cloud Console y la configuración de seguridad de la cuenta Google. Quitar los archivos del commit actual no los borra del historial de Git ni invalida las credenciales filtradas.
@@ -24,9 +26,10 @@ Los archivos locales se conservan; Git deja de incluirlos en los siguientes comm
    - `NOTVENCE_DB_NAME`
    - `NOTVENCE_DB_USER`
    - `NOTVENCE_DB_PASSWORD`
-4. Si el proveedor requiere una CA para TLS, súbela como secret file y establece `NOTVENCE_DB_SSL_CA` con la ruta del archivo.
-5. Render genera `NOTVENCE_JWT_SECRET`. El correo queda desactivado inicialmente.
-6. Despliega y comprueba `https://<servicio>.onrender.com/health`; debe responder `{"status":"ok"}`.
+   - `NOTVENCE_DB_SSL` (`true` para TiDB Cloud Starter/Essential)
+   - `NOTVENCE_DB_SSL_CA` (ruta al secret file del certificado CA)
+4. Render genera `NOTVENCE_JWT_SECRET`. El correo queda desactivado inicialmente.
+5. Despliega y comprueba `https://<servicio>.onrender.com/health`; debe responder `{"status":"ok"}`.
 
 La app también necesita conectarse al MySQL externo desde el entorno de Render. Si el proveedor usa una lista de IP permitidas, añade las direcciones de salida que Render muestra para el servicio.
 

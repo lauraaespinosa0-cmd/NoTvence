@@ -110,10 +110,24 @@ class DatabaseConfigurationTests(unittest.TestCase):
             password="test-password",
             database="test-db",
             port=3307,
+            ssl_disabled=False,
             ssl_ca="ca.pem",
             ssl_verify_cert=True,
             ssl_verify_identity=True,
         )
+
+    @patch.dict(
+        "os.environ",
+        {
+            "NOTVENCE_DB_USER": "test-user",
+            "NOTVENCE_DB_PASSWORD": "test-password",
+            "NOTVENCE_DB_SSL": "true",
+        },
+        clear=True,
+    )
+    def test_ssl_requires_a_ca_certificate(self):
+        with self.assertRaisesRegex(RuntimeError, "NOTVENCE_DB_SSL_CA"):
+            get_connection()
 
     @patch.dict("os.environ", {}, clear=True)
     def test_connection_requires_database_credentials(self):
