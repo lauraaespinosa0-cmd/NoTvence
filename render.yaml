@@ -19,6 +19,7 @@ services:
         sync: false
       - key: NOTVENCE_JWT_SECRET
         generateValue: true
+        
       - key: NOTVENCE_COOKIE_SECURE
         value: "true"
       - key: NOTVENCE_EMAIL_ENABLED
