@@ -37,12 +37,8 @@ La app también necesita conectarse al MySQL externo desde el entorno de Render.
 
 Después de revocar las credenciales antiguas, crea y autoriza credenciales OAuth nuevas. Guarda el contenido JSON del token como variable secreta `NOTVENCE_GMAIL_TOKEN_JSON` en Render y cambia `NOTVENCE_EMAIL_ENABLED` a `true`. No pegues ese JSON en GitHub ni en el chat.
 
-## App móvil
+## App móvil web
 
-Al compilar/publicar la app móvil, configura `EXPO_PUBLIC_API_URL` como:
+El Blueprint también crea el sitio estático `notvence-mobile-web`, que publica la versión web de Expo en `https://notvence-mobile-web.onrender.com`. Usa ese enlace para abrir la interfaz móvil en un navegador; el servicio Python existente continúa atendiendo la API en `https://notvene-copia-1.onrender.com/api`.
 
-```text
-https://<servicio>.onrender.com/api
-```
-
-La compilación móvil se publica aparte; Render aloja el backend y la interfaz web.
+El sitio estático compila con `npm ci` y `npm run build:web` dentro de `mobile/`. La URL de la API está configurada por defecto en `mobile/src/api/config.ts`; puedes cambiarla con `EXPO_PUBLIC_API_URL` antes de compilar si usas otro backend.
