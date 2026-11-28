@@ -135,6 +135,58 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 401)
 
     @patch("app.api.auth.get_connection")
+    def test_nfc_login_accepts_web_tag_without_physical_uid(self, get_connection):
+        cursor = Mock()
+        cursor.fetchone.return_value = ("tester", 19)
+        get_connection.return_value.cursor.return_value = cursor
+
+        response = self.client.post(
+            "/api/auth/nfc-login",
+            json={"tag_secret": "s" * 43},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["username"], "tester")
+        query = cursor.execute.call_args_list[0].args[0]
+        self.assertIn("n.token_hash = %s", query)
+        self.assertNotIn("n.uid_tag = %s", query)
+        self.assertEqual(cursor.execute.call_args_list[1].args[1], (19,))
+
+    @patch("app.api.auth.get_connection")
+    def test_nfc_tag_list_date_format_does_not_add_sql_parameters(self, get_connection):
+        cursor = Mock()
+        cursor.fetchall.return_value = []
+        get_connection.return_value.cursor.return_value = cursor
+
+        response = self.client.get("/api/auth/nfc-tags")
+
+        self.assertEqual(response.status_code, 200)
+        query, params = cursor.execute.call_args.args
+        self.assertEqual(query.count("%s"), len(params))
+
+    @patch("app.api.auth.get_connection")
+    def test_nfc_provision_generates_uid_when_web_cannot_read_tag_uid(
+        self, get_connection
+    ):
+        cursor = Mock()
+        cursor.lastrowid = 23
+        cursor.fetchone.return_value = {"creado_en": "2026-11-28T10:00:00Z"}
+        get_connection.return_value.cursor.return_value = cursor
+
+        response = self.client.post(
+            "/api/auth/nfc-tags",
+            json={"nombre": "Tag web"},
+            headers={"Authorization": f"Bearer {create_access_token('tester')}"},
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(response.json()["uid_tag"].startswith("WEB-"))
+        self.assertEqual(response.json()["nombre"], "Tag web")
+        self.assertGreaterEqual(len(response.json()["tag_secret"]), 32)
+        query, params = cursor.execute.call_args_list[1].args
+        self.assertEqual(query.count("%s"), len(params))
+
+    @patch("app.api.auth.get_connection")
     def test_registration_rejects_weak_password_without_database_access(
         self, get_connection
     ):

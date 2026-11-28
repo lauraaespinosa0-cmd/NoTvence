@@ -7,7 +7,7 @@ from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 
-CARPETA = Path(__file__).resolve().parent
+CARPETA = Path(__file__).resolve().parent / "app"
 CREDENCIALES = CARPETA / "credentials.json"
 TOKEN = CARPETA / "token.json"
 
